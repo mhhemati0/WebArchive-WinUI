@@ -15,6 +15,7 @@ param(
     [ValidateSet('x64', 'ARM64')] [string]$Arch = 'x64',
     [switch]$Test,
     [switch]$SkipPublish,
+    [switch]$KeepWinmd, # keep the .winmd files (the Store check will fail)
     [switch]$NoPri      # skip building resources.pri (use if the packaged app fails to start)
 )
 
@@ -65,18 +66,12 @@ Get-ChildItem $stage -Recurse -Force -File | Where-Object { $_.Attributes -band 
 New-Item -ItemType Directory -Force (Join-Path $stage 'Assets') | Out-Null
 Copy-Item (Join-Path $root 'store\Assets\*.png') (Join-Path $stage 'Assets') -Force
 
-# The Store's metadata validation needs the WebView2 .winmd next to Microsoft.UI.Xaml.winmd
-# (Microsoft.UI.Xaml.winmd references the WebView2 types). It lives in the WebView2 NuGet package.
-if (-not (Test-Path (Join-Path $stage 'Microsoft.Web.WebView2.Core.winmd'))) {
-    $nugetRoot = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget\packages' }
-    $winmd = Get-ChildItem (Join-Path $nugetRoot 'microsoft.web.webview2') -Recurse -Filter 'Microsoft.Web.WebView2.Core.winmd' -ErrorAction SilentlyContinue |
-        Sort-Object FullName -Descending | Select-Object -First 1
-    if ($winmd) {
-        Copy-Item $winmd.FullName $stage -Force
-        Write-Host "Added $($winmd.Name) from $($winmd.DirectoryName)" -ForegroundColor Cyan
-    } else {
-        Write-Warning "Microsoft.Web.WebView2.Core.winmd not found under $nugetRoot - the Store certification check 'Windows Runtime metadata validation' will fail."
-    }
+# The Store's "Windows Runtime metadata validation" rejects the development-only .winmd files that the
+# self-contained Windows App SDK copies next to the exe (WebView2 references, duplicate GUIDs, internal AI
+# metadata). They are not needed at run time, so they are left out. If the packaged app fails to start,
+# run again with -KeepWinmd to see whether they are needed.
+if (-not $KeepWinmd) {
+    Get-ChildItem $stage -Recurse -Force -Filter '*.winmd' | Remove-Item -Force
 }
 
 $manifest = Get-Content (Join-Path $root 'store\AppxManifest.template.xml') -Raw

@@ -9,7 +9,7 @@
   <Identity Name="{{NAME}}" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="{{ARCH}}"/>
 
   <Properties>
-    <DisplayName>Web Archives</DisplayName>
+    <DisplayName>Web Archive</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -25,7 +25,7 @@
   <Applications>
     <Application Id="App" Executable="WebArchive.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Web Archives"
+        DisplayName="Web Archive"
         Description="Browse offline Kiwix ZIM archives such as Wikipedia."
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
