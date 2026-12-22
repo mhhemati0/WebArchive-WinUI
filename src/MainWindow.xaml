@@ -1,0 +1,245 @@
+<Window
+    x:Class="WebArchive.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Web Archives">
+
+    <Grid x:Name="Root" AllowDrop="True" DragOver="OnRootDragOver" Drop="OnRootDrop">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="T" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="W" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="T" Modifiers="Control,Shift" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="F" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="P" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="R" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="F5" Modifiers="None" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="F3" Modifiers="None" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="F3" Modifiers="Shift" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="Left" Modifiers="Menu" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="Right" Modifiers="Menu" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="Home" Modifiers="Menu" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="Number0" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="Add" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="Subtract" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="PageDown" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="PageUp" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="E" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="L" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="O" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="J" Modifiers="Control" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="S" Modifiers="Control,Shift" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="F11" Modifiers="None" Invoked="OnAccel"/>
+            <KeyboardAccelerator Key="Q" Modifiers="Control" Invoked="OnAccel"/>
+        </Grid.KeyboardAccelerators>
+
+        <!-- Explorer-style surface: the toolbar and the page share one layer under the title bar -->
+        <Border Grid.Row="1" Grid.RowSpan="2"
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0"/>
+
+        <!-- Row 0: title bar = app icon + tabs (+ the system caption buttons on the right) -->
+        <Grid x:Name="TitleBarGrid" Padding="12,0,0,0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition x:Name="CaptionInsetColumn" Width="0"/>
+            </Grid.ColumnDefinitions>
+
+            <Image Source="ms-appx:///Assets/AppIcon.png" Width="16" Height="16"
+                   VerticalAlignment="Center" Margin="0,0,4,0"/>
+
+            <TabView x:Name="Tabs" Grid.Column="1" IsAddTabButtonVisible="True" CanReorderTabs="True"
+                     TabWidthMode="Equal" VerticalAlignment="Bottom" Background="Transparent"
+                     AddTabButtonClick="OnAddTabButtonClick"
+                     TabCloseRequested="OnTabCloseRequested" SelectionChanged="OnSelectedTabChanged">
+                <TabView.Resources>
+                    <SolidColorBrush x:Key="TabViewBackground" Color="Transparent"/>
+                    <x:Double x:Key="TabViewItemHeaderMinHeight">30</x:Double>
+                    <x:Double x:Key="TabViewItemMinHeight">30</x:Double>
+                </TabView.Resources>
+                <TabView.TabStripFooter>
+                    <Grid MinWidth="48" Background="Transparent"/>
+                </TabView.TabStripFooter>
+            </TabView>
+        </Grid>
+
+        <!-- Row 1: toolbar = navigation, address bar, actions -->
+        <Grid Grid.Row="1" Padding="8,4,8,6" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <Button x:Name="BackButton" Style="{StaticResource SubtleButtonStyle}" Click="OnBackClick"
+                        IsEnabled="False" ToolTipService.ToolTip="Back">
+                    <FontIcon FontSize="16" Glyph="&#xE72B;"/>
+                </Button>
+                <Button x:Name="ForwardButton" Style="{StaticResource SubtleButtonStyle}" Click="OnForwardClick"
+                        IsEnabled="False" ToolTipService.ToolTip="Forward">
+                    <FontIcon FontSize="16" Glyph="&#xE72A;"/>
+                </Button>
+                <Button x:Name="HomeButton" Style="{StaticResource SubtleButtonStyle}" Click="OnHomeClick"
+                        ToolTipService.ToolTip="Home">
+                    <FontIcon FontSize="16" Glyph="&#xE80F;"/>
+                </Button>
+            </StackPanel>
+
+            <!-- Address bar: Library > archive > page (each segment is clickable) -->
+            <Border Grid.Column="1" VerticalAlignment="Center" MinHeight="32" Padding="8,0"
+                    CornerRadius="4"
+                    Background="{ThemeResource ControlFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+                <BreadcrumbBar x:Name="Crumbs" VerticalAlignment="Center" ItemClicked="OnCrumbClicked"/>
+            </Border>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <Button x:Name="ReloadButton" Style="{StaticResource SubtleButtonStyle}"
+                        Click="OnReloadLibraryClick" Visibility="Collapsed" ToolTipService.ToolTip="Refresh Library">
+                    <FontIcon FontSize="16" Glyph="&#xE72C;"/>
+                </Button>
+                <AutoSuggestBox x:Name="SearchBox" Width="220" VerticalAlignment="Center" Margin="0,0,4,0"
+                                PlaceholderText="Search articles (Ctrl+E)" QueryIcon="Find"
+                                Visibility="Collapsed"
+                                TextChanged="OnSearchTextChanged" QuerySubmitted="OnSearchQuerySubmitted"/>
+                <Button x:Name="SavedButton" Style="{StaticResource SubtleButtonStyle}"
+                        Click="OnSavedClick" Visibility="Collapsed" ToolTipService.ToolTip="Bookmarks and history">
+                    <FontIcon FontSize="16" Glyph="&#xE8F1;"/>
+                </Button>
+                <Button x:Name="BookmarkButton" Style="{StaticResource SubtleButtonStyle}"
+                        Click="OnBookmarkClick" Visibility="Collapsed" ToolTipService.ToolTip="Bookmark Page">
+                    <FontIcon x:Name="BookmarkIcon" FontSize="16" Glyph="&#xE734;"/>
+                </Button>
+                <Button x:Name="PageOptionsButton" Style="{StaticResource SubtleButtonStyle}"
+                        Visibility="Collapsed" ToolTipService.ToolTip="Page Options">
+                    <FontIcon FontSize="16" Glyph="&#xE712;"/>
+                    <Button.Flyout>
+                        <Flyout x:Name="PageOptionsFlyout" Placement="BottomEdgeAlignedRight">
+                            <StackPanel Spacing="4" MinWidth="240">
+                                <Grid ColumnSpacing="4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Content="−" Width="44" Click="OnZoomOutClick"
+                                            ToolTipService.ToolTip="Zoom out"/>
+                                    <Button x:Name="ZoomResetButton" Grid.Column="1" Content="100%"
+                                            HorizontalAlignment="Stretch" Click="OnZoomResetClick"
+                                            ToolTipService.ToolTip="Reset zoom"/>
+                                    <Button Grid.Column="2" Content="+" Width="44" Click="OnZoomInClick"
+                                            ToolTipService.ToolTip="Zoom in"/>
+                                </Grid>
+                                <Border Height="1" Margin="0,4"
+                                        Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+                                <Button Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch" Click="OnRandomClick">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE8B1;" FontSize="16"/>
+                                        <TextBlock Grid.Column="1" Text="Random article" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Button>
+                                <Button Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch" Click="OnFindClick">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE721;" FontSize="16"/>
+                                        <TextBlock Grid.Column="1" Text="Find in page" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="Ctrl F" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Button>
+                                <ToggleSwitch x:Name="DarkArticleToggle" OnContent="Dark article" OffContent="Dark article"
+                                              Toggled="OnDarkArticleToggled" Margin="12,0,0,0"/>
+                                <Button Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch" Click="OnPrintClick">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE749;" FontSize="16"/>
+                                        <TextBlock Grid.Column="1" Text="Print" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="Ctrl P" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Button>
+                                <Border Height="1" Margin="0,4"
+                                        Background="{ThemeResource DividerStrokeColorDefaultBrush}"/>
+                                <Button Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Stretch" Click="OnMainPageClick">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon Glyph="&#xE80F;" FontSize="16"/>
+                                        <TextBlock Grid.Column="1" Text="Main page" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Row 2: page content (tab pages are stacked here; only the selected one is visible) -->
+        <!-- Standard NavigationView: expanded pane on wide windows, compact / minimal on narrow ones -->
+        <NavigationView x:Name="Nav" PaneDisplayMode="LeftCompact" IsPaneOpen="False" OpenPaneLength="240" Grid.Row="2"
+                        IsBackButtonVisible="Collapsed" IsSettingsVisible="True"
+                        IsTitleBarAutoPaddingEnabled="False" Background="Transparent"
+                        ItemInvoked="OnNavItemInvoked">
+            <NavigationView.Resources>
+                <!-- Only the content area is adjusted: no extra margin or card border around the pages -->
+                <Thickness x:Key="NavigationViewContentMargin">0</Thickness>
+                <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
+                <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+            </NavigationView.Resources>
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="NavHome" Content="Library" Tag="home">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE80F;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavCatalog" Content="Find archives" Tag="catalog">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE774;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavDownloads" Content="Downloads" Tag="downloads">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE896;"/>
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge x:Name="DownloadsBadge" Value="0" Visibility="Collapsed"/>
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <!-- Tab pages (and Downloads / Catalog / Settings) are stacked here; only one is visible -->
+            <Grid x:Name="ContentHost"/>
+        </NavigationView>
+
+        <!-- Short messages (download finished, bookmark removed + Undo, ...) -->
+        <InfoBar x:Name="Toast" Grid.Row="2" IsOpen="False" IsClosable="True"
+                 HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16" MaxWidth="560" CornerRadius="10"/>
+    </Grid>
+</Window>

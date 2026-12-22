@@ -1,0 +1,11 @@
+{
+  "name": "zimbridge",
+  "version": "1.0.0",
+  "description": "Flat C wrapper around libzim for the WebArchive WinUI 3 app.",
+  "dependencies": [
+    {
+      "name": "libzim",
+      "features": [ "xapian" ]
+    }
+  ]
+}

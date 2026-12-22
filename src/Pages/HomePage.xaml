@@ -1,0 +1,170 @@
+<UserControl
+    x:Class="WebArchive.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:WebArchive.ViewModels">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" SizeChanged="OnScrollViewerSizeChanged">
+        <StackPanel x:Name="ContentPanel" Margin="0,24" Spacing="20" HorizontalAlignment="Center" Width="900">
+
+            <!-- Search every archive in the library -->
+            <AutoSuggestBox x:Name="GlobalSearch" Visibility="Collapsed" QueryIcon="Find"
+                            PlaceholderText="Search all archives in your library…"
+                            TextChanged="OnGlobalSearchTextChanged" QuerySubmitted="OnGlobalSearchSubmitted"/>
+
+            <!-- Recently opened -->
+            <StackPanel x:Name="RecentSection" Spacing="8" Visibility="Collapsed">
+                <TextBlock Text="Recently opened" Style="{StaticResource SubtitleTextBlockStyle}"/>
+                <GridView ItemsSource="{x:Bind Recent}" SelectionMode="None" IsItemClickEnabled="True"
+                          ItemClick="OnLibraryItemClick" ScrollViewer.VerticalScrollMode="Disabled"
+                          ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                    <GridView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LibraryItem">
+                            <Border Width="204" Padding="12,10" CornerRadius="8"
+                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <FontIcon Glyph="&#xE8F1;" FontSize="22" Visibility="{x:Bind FallbackIconVisibility}"/>
+                                    <Image Source="{x:Bind Icon}" Width="24" Height="24"
+                                           Visibility="{x:Bind IconVisibility}"/>
+                                    <TextBlock Grid.Column="1" Text="{x:Bind DisplayName}" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </GridView.ItemTemplate>
+                </GridView>
+            </StackPanel>
+
+            <!-- Library -->
+            <StackPanel Spacing="8">
+                <Grid>
+                    <TextBlock Text="Library" Style="{StaticResource SubtitleTextBlockStyle}"
+                               VerticalAlignment="Center"/>
+                </Grid>
+
+                <!-- No folder / scanning / empty -->
+                                <Border x:Name="StatusCard" Padding="16" CornerRadius="{ThemeResource ControlCornerRadius}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <FontIcon x:Name="StatusIcon" Glyph="&#xE8B7;" VerticalAlignment="Center"/>
+                        <ProgressRing x:Name="StatusRing" Width="20" Height="20" IsActive="False"
+                                      Visibility="Collapsed" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="StatusTitle"/>
+                            <TextBlock x:Name="StatusSubtitle" TextWrapping="Wrap"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Style="{StaticResource CaptionTextBlockStyle}"/>
+                        </StackPanel>
+                        <Button x:Name="StatusButton" Grid.Column="2" Content="Choose Folder…"
+                                Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Center"
+                                Click="OnChooseFolderClick"/>
+                    </Grid>
+                </Border>
+
+                <!-- Library as cards -->
+                <GridView x:Name="LibraryGrid" Visibility="Collapsed" ItemsSource="{x:Bind Items}"
+                          SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnLibraryItemClick"
+                          ScrollViewer.VerticalScrollMode="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                          ScrollViewer.IsVerticalRailEnabled="False">
+                    <GridView.ItemContainerTransitions>
+                        <TransitionCollection>
+                            <EntranceThemeTransition IsStaggeringEnabled="True"/>
+                            <AddDeleteThemeTransition/>
+                            <RepositionThemeTransition/>
+                        </TransitionCollection>
+                    </GridView.ItemContainerTransitions>
+                    <GridView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LibraryItem">
+                            <Border Width="204" Height="156" Padding="14,12" CornerRadius="8"
+                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
+                                    ToolTipService.ToolTip="{x:Bind DisplayName}">
+                                <Border.ContextFlyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutItem Text="Open in new tab" Tag="{x:Bind Path}" Click="OnOpenNewTabClick">
+                                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A7;"/></MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                        <MenuFlyoutItem Text="Search articles" Tag="{x:Bind Path}" Click="OnSearchClick">
+                                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE721;"/></MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                        <MenuFlyoutItem Text="History" Tag="{x:Bind Path}" Click="OnHistoryClick">
+                                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE81C;"/></MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                        <MenuFlyoutItem Text="Bookmarks" Tag="{x:Bind Path}" Click="OnBookmarksClick">
+                                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE734;"/></MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                        <MenuFlyoutSeparator/>
+                                        <MenuFlyoutItem Text="Show in folder" Tag="{x:Bind Path}" Click="OnShowInFolderClick">
+                                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE838;"/></MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                        <MenuFlyoutItem Text="Details" Tag="{x:Bind Path}" Click="OnDetailsClick">
+                                            <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE946;"/></MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                    </MenuFlyout>
+                                </Border.ContextFlyout>
+                                <Grid RowSpacing="8">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <FontIcon Glyph="&#xE8F1;" FontSize="36" HorizontalAlignment="Left"
+                                                  Visibility="{x:Bind FallbackIconVisibility}"/>
+                                        <Image Source="{x:Bind Icon}" Width="44" Height="44" HorizontalAlignment="Left"
+                                               Visibility="{x:Bind IconVisibility}"/>
+                                        <Button HorizontalAlignment="Right" VerticalAlignment="Top" Padding="6"
+                                                Style="{StaticResource SubtleButtonStyle}"
+                                                ToolTipService.ToolTip="More">
+                                            <FontIcon Glyph="&#xE712;" FontSize="14"/>
+                                            <Button.Flyout>
+                                                <MenuFlyout>
+                                                    <MenuFlyoutItem Text="Open in new tab" Tag="{x:Bind Path}" Click="OnOpenNewTabClick">
+                                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A7;"/></MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                    <MenuFlyoutItem Text="Search articles" Tag="{x:Bind Path}" Click="OnSearchClick">
+                                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE721;"/></MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                    <MenuFlyoutItem Text="History" Tag="{x:Bind Path}" Click="OnHistoryClick">
+                                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE81C;"/></MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                    <MenuFlyoutItem Text="Bookmarks" Tag="{x:Bind Path}" Click="OnBookmarksClick">
+                                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE734;"/></MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                    <MenuFlyoutSeparator/>
+                                                    <MenuFlyoutItem Text="Show in folder" Tag="{x:Bind Path}" Click="OnShowInFolderClick">
+                                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE838;"/></MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                    <MenuFlyoutItem Text="Details" Tag="{x:Bind Path}" Click="OnDetailsClick">
+                                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE946;"/></MenuFlyoutItem.Icon>
+                                                    </MenuFlyoutItem>
+                                                </MenuFlyout>
+                                            </Button.Flyout>
+                                        </Button>
+                                    </Grid>
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Bottom" Spacing="2">
+                                        <TextBlock Text="{x:Bind DisplayName}" TextWrapping="Wrap" MaxLines="2"
+                                                   TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{x:Bind SizeText}"
+                                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </GridView.ItemTemplate>
+                </GridView>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

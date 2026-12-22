@@ -1,0 +1,47 @@
+<ContentDialog
+    x:Class="WebArchive.Views.SearchDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:WebArchive.ViewModels"
+    Title="Search Articles" CloseButtonText="Close" DefaultButton="Close">
+
+    <Grid Width="440" Height="460" RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="SubtitleText" TextTrimming="CharacterEllipsis"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        <TextBox x:Name="QueryBox" Grid.Row="1" PlaceholderText="Search articles in archive…"
+                 TextChanged="OnQueryChanged" KeyDown="OnQueryKeyDown"/>
+
+        <ListView x:Name="ResultsList" Grid.Row="2" ItemsSource="{x:Bind Results}" SelectionMode="None"
+                  IsItemClickEnabled="True" ItemClick="OnResultClick" Visibility="Collapsed">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="vm:PageRow">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE8A5;" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <StackPanel x:Name="StatusPanel" Grid.Row="2" Spacing="8"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+            <FontIcon x:Name="StatusIcon" Glyph="&#xE721;" FontSize="40" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="StatusTitle" Text="Search this Archive"
+                       Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="StatusText" Text="Type to search article titles and text."
+                       TextWrapping="Wrap" TextAlignment="Center" MaxWidth="320"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        </StackPanel>
+    </Grid>
+</ContentDialog>

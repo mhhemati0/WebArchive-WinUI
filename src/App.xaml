@@ -1,0 +1,15 @@
+<Application
+    x:Class="WebArchive.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Dialogs, flyouts and menus: curved on all four sides -->
+            <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
